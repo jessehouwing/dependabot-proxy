@@ -166,6 +166,7 @@ func dynamicHosts(creds config.Credentials) []string {
 	all = append(all, credHosts...)
 	all = append(all, oidcExchangeHosts(creds)...)
 	all = append(all, registryRedirectHosts(credHosts)...)
+	all = append(all, azureDevOpsOrganizationHosts(creds)...)
 
 	seen := make(map[string]struct{})
 	var out []string

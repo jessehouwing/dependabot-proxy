@@ -105,6 +105,11 @@ func newProxyWithCacheDir(envSettings config.ProxyEnvSettings, cfg *config.Confi
 	proxy.OnRequest().DoFunc(gitServerHandler.HandleRequest)
 	proxy.OnResponse().DoFunc(gitServerHandler.HandleResponse)
 
+	// Registered after the git server handler so its narrowly scoped REST API
+	// credentials win over git_source credentials for the same host.
+	azureDevOpsOrganizationHandler := handlers.NewAzureDevOpsOrganizationHandler(cfg.Credentials, oidcClient)
+	proxy.OnRequest().DoFunc(azureDevOpsOrganizationHandler.HandleRequest)
+
 	npmRegistryHandler := handlers.NewNPMRegistryHandler(cfg.Credentials, oidcClient)
 	proxy.OnRequest().DoFunc(npmRegistryHandler.HandleRequest)
 

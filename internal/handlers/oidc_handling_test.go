@@ -1030,6 +1030,28 @@ func TestOIDCURLsAreAuthenticated(t *testing.T) {
 			},
 		},
 		{
+			name:     "Azure DevOps organization",
+			provider: "azure",
+			handlerFactory: func(creds config.Credentials) oidcHandler {
+				return NewAzureDevOpsOrganizationHandler(creds, testOIDCClient)
+			},
+			credentials: config.Credentials{
+				config.Credential{
+					"type":      "azure_devops_organization",
+					"url":       "https://dev.azure.com/contoso",
+					"tenant-id": testTenantId,
+					"client-id": testClientId,
+				},
+			},
+			expectedLogLines: []string{
+				"registered azure OIDC credentials for azure devops organization: https://dev.azure.com/contoso/_apis",
+			},
+			urlsToAuthenticate: []string{
+				"https://dev.azure.com/contoso/_apis/distributedtask/tasks?allversions=true",
+				"https://extmgmt.dev.azure.com/contoso/_apis/extensionmanagement/installedextensions",
+			},
+		},
+		{
 			name:     "NuGet",
 			provider: "jfrog",
 			handlerFactory: func(creds config.Credentials) oidcHandler {
